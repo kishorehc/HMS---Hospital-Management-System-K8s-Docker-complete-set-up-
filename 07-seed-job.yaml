@@ -1,0 +1,29 @@
+# Run once after the backend and mongodb are up:
+#   kubectl apply -f 07-seed-job.yaml
+# Delete and re-create it if you need to run it again:
+#   kubectl delete job hms-seed -n hms && kubectl apply -f 07-seed-job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: hms-seed
+  namespace: hms
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: hms-seed
+          image: kishoredevops0909/hms-backend:latest
+          command: ["npm", "run", "seed"]
+          env:
+            - name: MONGODB_URI
+              valueFrom:
+                configMapKeyRef:
+                  name: hms-config
+                  key: MONGODB_URI
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: hms-secrets
+                  key: JWT_SECRET

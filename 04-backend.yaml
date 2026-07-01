@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hms-backend
+  namespace: hms
+  labels:
+    app: hms-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: hms-backend
+  template:
+    metadata:
+      labels:
+        app: hms-backend
+    spec:
+      containers:
+        - name: hms-backend
+          image: kishoredevops0909/hms-backend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 5000
+          env:
+            - name: MONGODB_URI
+              valueFrom:
+                configMapKeyRef:
+                  name: hms-config
+                  key: MONGODB_URI
+            - name: JWT_EXPIRE
+              valueFrom:
+                configMapKeyRef:
+                  name: hms-config
+                  key: JWT_EXPIRE
+            - name: PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: hms-config
+                  key: PORT
+            - name: CLIENT_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: hms-config
+                  key: CLIENT_URL
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: hms-secrets
+                  key: JWT_SECRET
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 5000
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hms-backend
+  namespace: hms
+spec:
+  selector:
+    app: hms-backend
+  ports:
+    - port: 5000
+      targetPort: 5000
+  type: LoadBalancer

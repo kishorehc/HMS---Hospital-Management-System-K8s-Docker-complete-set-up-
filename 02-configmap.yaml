@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hms-config
+  namespace: hms
+data:
+  MONGODB_URI: "mongodb://mongodb:27017/hospital_db"
+  JWT_EXPIRE: "7d"
+  PORT: "5000"
+  # CLIENT_URL is used by the backend for CORS — set it to wherever the
+  # frontend will actually be reached from (Ingress host, LoadBalancer IP, etc).
+  CLIENT_URL: "http://localhost"
