@@ -1,4 +1,4 @@
-# Hospital Management System
+# Hospital Management System - CHECK OUT K*S FILE IN MY REPO FOR DOC
 
 Full-stack hospital management system: React + Tailwind frontend, Node/Express + MongoDB backend, JWT authentication, role-based access control.
 
